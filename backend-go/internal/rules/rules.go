@@ -66,12 +66,12 @@ var lastChecked = time.Date(2026, time.May, 24, 0, 0, 0, 0, time.UTC)
 // table reads as data rather than repeated time.Date calls.
 var jan2026 = time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 
-// Polish2026 is the curated, year-anchored snapshot of Polish financial
-// constants used by the simulations and dashboard. The list is intentionally
-// short — it's the constants the app actually reads, not an exhaustive
-// gov.pl mirror. Add a row when another module starts depending on a
-// hand-coded literal; remove it only after every caller has migrated.
-var Polish2026 = []Rule{
+var (
+	jan2027           = time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC)
+	limits2027Checked = time.Date(2026, time.December, 15, 0, 0, 0, 0, time.UTC)
+)
+
+var polishRules = []Rule{
 	{
 		Key:             "ike_limit_2026",
 		Name:            "Roczny limit wpłat IKE",
@@ -252,25 +252,61 @@ var Polish2026 = []Rule{
 		LastCheckedDate: lastChecked,
 		Description:     "Stawka ryczałtu od przychodów ewidencjonowanych dla branży IT (PKWiU 62.0x).",
 	},
+	{
+		Key:             "ike_limit_2027",
+		Name:            "Roczny limit wpłat IKE",
+		Category:        "ike_limit",
+		Value:           decimal.NewFromInt(30099),
+		Unit:            "PLN",
+		Year:            2027,
+		EffectiveDate:   jan2027,
+		SourceURL:       "https://eli.gov.pl/eli/MP/2026/1081/ogl/pol",
+		LastCheckedDate: limits2027Checked,
+		Description:     "Maksymalna roczna wpłata na konto IKE w 2027 r.",
+	},
+	{
+		Key:             "ikze_limit_2027",
+		Name:            "Roczny limit wpłat IKZE",
+		Category:        "ikze_limit",
+		Value:           decimal.New(1203960, -2),
+		Unit:            "PLN",
+		Year:            2027,
+		EffectiveDate:   jan2027,
+		SourceURL:       "https://eli.gov.pl/eli/MP/2026/1062/ogl/pol",
+		LastCheckedDate: limits2027Checked,
+		Description:     "Maksymalna roczna wpłata na konto IKZE w 2027 r.",
+	},
+	{
+		Key:             "ikze_limit_b2b_2027",
+		Name:            "Roczny limit IKZE (samozatrudnieni)",
+		Category:        "ikze_limit",
+		Value:           decimal.New(1805940, -2),
+		Unit:            "PLN",
+		Year:            2027,
+		EffectiveDate:   jan2027,
+		SourceURL:       "https://eli.gov.pl/eli/MP/2026/1062/ogl/pol",
+		LastCheckedDate: limits2027Checked,
+		Description:     "Podwyższony limit dla osób prowadzących pozarolniczą działalność gospodarczą.",
+	},
 }
 
 // Get returns the rule for the given Key, or false if no rule matches.
 // Callers in other packages use this to swap hand-coded literals for
 // metadata-backed constants without round-tripping through the API.
 func Get(key string) (Rule, bool) {
-	for i := range Polish2026 {
-		if Polish2026[i].Key == key {
-			return Polish2026[i], true
+	for i := range polishRules {
+		if polishRules[i].Key == key {
+			return polishRules[i], true
 		}
 	}
 	return Rule{}, false
 }
 
-// All returns a defensive copy of the Polish2026 list so callers can sort
+// All returns a defensive copy of the polishRules list so callers can sort
 // or filter it without mutating the package-level table.
 func All() []Rule {
-	out := make([]Rule, len(Polish2026))
-	copy(out, Polish2026)
+	out := make([]Rule, len(polishRules))
+	copy(out, polishRules)
 	return out
 }
 
@@ -291,12 +327,12 @@ func Float64Or(key string, fallback float64) float64 {
 }
 
 // ByCategory returns every rule whose Category matches. Preserves the
-// declaration order from Polish2026.
+// declaration order from polishRules.
 func ByCategory(category string) []Rule {
 	out := make([]Rule, 0)
-	for i := range Polish2026 {
-		if Polish2026[i].Category == category {
-			out = append(out, Polish2026[i])
+	for i := range polishRules {
+		if polishRules[i].Category == category {
+			out = append(out, polishRules[i])
 		}
 	}
 	return out

@@ -374,9 +374,9 @@
 				bind:value={monthlyExpenses}
 				class="input"
 			/>
-			<span class="text-xs italic text-surface-700-300"
-				>Używane do obliczenia miesięcy funduszu awaryjnego</span
-			>
+			<span class="text-xs italic text-surface-700-300">
+				Używane do obliczenia miesięcy funduszu awaryjnego
+			</span>
 		</label>
 
 		<label class="label">
@@ -389,9 +389,9 @@
 				bind:value={monthlyMortgagePayment}
 				class="input"
 			/>
-			<span class="text-xs italic text-surface-700-300"
-				>Używane do obliczenia czasu spłaty hipoteki</span
-			>
+			<span class="text-xs italic text-surface-700-300">
+				Używane do obliczenia czasu spłaty hipoteki
+			</span>
 		</label>
 
 		<label class="label">
@@ -401,9 +401,9 @@
 				<option value={0.035}>3.5% — ostrożna (~28.6× wydatków)</option>
 				<option value={0.04}>4% — klasyczna reguła Trinity (×25)</option>
 			</select>
-			<span class="text-xs italic text-surface-700-300"
-				>Wyznacza cel FIRE = roczne wydatki ÷ stopa wypłaty.</span
-			>
+			<span class="text-xs italic text-surface-700-300">
+				Wyznacza cel FIRE = roczne wydatki ÷ stopa wypłaty.
+			</span>
 		</label>
 	</div>
 

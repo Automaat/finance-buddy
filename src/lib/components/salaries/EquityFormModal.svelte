@@ -243,8 +243,9 @@
 		</fieldset>
 
 		<fieldset class="card preset-tonal-surface p-3 space-y-3">
-			<legend class="font-semibold text-sm px-1">Zdarzenie płynnościowe (podwójny wyzwalacz)</legend
-			>
+			<legend class="font-semibold text-sm px-1">
+				Zdarzenie płynnościowe (podwójny wyzwalacz)
+			</legend>
 			<label class="flex items-center gap-2 cursor-pointer">
 				<input type="checkbox" class="checkbox" bind:checked={data.requires_liquidity_event} />
 				<span class="text-sm">Wymaga zdarzenia płynnościowego (IPO / akwizycja)</span>
@@ -253,9 +254,9 @@
 				<label class="label">
 					<span class="font-semibold text-sm">Data zdarzenia płynnościowego</span>
 					<input type="date" class="input" bind:value={data.liquidity_event_date} />
-					<span class="text-xs text-surface-700-300"
-						>Puste = jeszcze nie wystąpiło. Nabyte = 0 dopóki nie wystąpi.</span
-					>
+					<span class="text-xs text-surface-700-300">
+						Puste = jeszcze nie wystąpiło. Nabyte = 0 dopóki nie wystąpi.
+					</span>
 				</label>
 			{/if}
 		</fieldset>

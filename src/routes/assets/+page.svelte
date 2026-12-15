@@ -172,8 +172,10 @@
 						type="button"
 						class="btn preset-tonal-surface"
 						onclick={cancelForm}
-						disabled={saving}>Anuluj</button
+						disabled={saving}
 					>
+						Anuluj
+					</button>
 					<button type="submit" class="btn preset-filled-primary-500" disabled={saving}>
 						{saving ? 'Zapisywanie...' : editingAsset ? 'Zapisz zmiany' : 'Utwórz majątek'}
 					</button>

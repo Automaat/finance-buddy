@@ -7,6 +7,8 @@
 	import DateRangePicker from '#lib/components/DateRangePicker.svelte';
 	import DeltaBadge from '#lib/components/DeltaBadge.svelte';
 	import MetricCard from '#lib/components/MetricCard.svelte';
+	import { limitFromRules } from '#lib/utils/ikzeOptimizer.ts';
+	import { PL_RULES } from '#lib/utils/pl_rules.generated.ts';
 	import { formatPLN } from '#lib/utils/format.ts';
 	import {
 		Wallet,
@@ -51,65 +53,111 @@
 
 	let showLimitsModal = $state(false);
 	let limitsYear = $state(untrack(() => data.currentYear));
-	let limits: Record<string, number> = $state({});
+	const wrappers = ['IKE', 'IKZE'] as const;
+	let limits = $state<Record<string, number | undefined>>({});
+	let savedLimits = $state<Record<string, number>>({});
+	let loadedYear = $state<number | null>(null);
+	let limitsError = $state('');
+	let savingLimits = $state(false);
+	let limitsForm: HTMLFormElement | undefined = $state();
+	const b2bLimit = $derived(limitFromRules(limitsYear, 'b2b'));
+	const pendingLimits = $derived(
+		Object.entries(limits).filter(([key, amount]) => amount != null && amount !== savedLimits[key])
+	);
+	const canSaveLimits = $derived(
+		loadedYear === limitsYear &&
+			!savingLimits &&
+			pendingLimits.length > 0 &&
+			pendingLimits.every(
+				([, amount]) => amount != null && Number.isFinite(amount) && amount >= 0.01
+			)
+	);
 
-	type RetirementStat = {
-		account_wrapper: string;
-		owner_user_id: number | null;
-		total_contributed: number;
-		limit_amount: number;
-		remaining: number;
-		percentage_used: number;
-	};
-
-	function openLimitsModal(retirementStats: RetirementStat[]) {
-		limits = {};
-		for (const owner of owners) {
-			for (const wrapper of ['IKE', 'IKZE']) {
-				limits[`${wrapper}_${owner.id}`] = 0;
-			}
-		}
-		for (const stat of retirementStats) {
-			const key = `${stat.account_wrapper}_${stat.owner_user_id}`;
-			if (key in limits) {
-				limits[key] = stat.limit_amount || 0;
-			}
-		}
+	function openLimitsModal(): void {
+		limitsYear = data.currentYear;
+		loadedYear = null;
 		showLimitsModal = true;
 	}
 
-	async function saveLimits() {
+	$effect(() => {
+		if (!showLimitsModal) return;
+		const request = new AbortController();
+		void loadLimits(limitsYear, owners, request.signal);
+		return () => request.abort();
+	});
+
+	async function loadLimits(
+		year: number,
+		members: OwnerOption[],
+		signal: AbortSignal
+	): Promise<void> {
+		loadedYear = null;
+		limitsError = '';
+		try {
+			const response = await fetch(`${resolveApiUrl()}/api/retirement/limits/${year}`, { signal });
+			if (!response.ok) throw new Error(`Limits request failed: ${response.status}`);
+			const rows: {
+				account_wrapper: string;
+				owner_user_id: number | null;
+				limit_amount: number;
+			}[] = await response.json();
+			if (signal.aborted) return;
+			const saved = Object.fromEntries(
+				rows.map((row) => [`${row.account_wrapper}_${row.owner_user_id}`, row.limit_amount])
+			);
+			const ikeLimit = PL_RULES[`ike_limit_${year}` as keyof typeof PL_RULES]?.value;
+			const ikzeLimit = limitFromRules(year, 'employee') ?? undefined;
+			limits = Object.fromEntries(
+				members.flatMap(({ id }) => [
+					[`IKE_${id}`, saved[`IKE_${id}`] ?? ikeLimit],
+					[`IKZE_${id}`, saved[`IKZE_${id}`] ?? ikzeLimit]
+				])
+			);
+			savedLimits = saved;
+			loadedYear = year;
+		} catch {
+			if (!signal.aborted) limitsError = 'Nie udało się wczytać limitów dla wybranego roku.';
+		}
+	}
+
+	async function saveLimits(): Promise<void> {
+		if (!canSaveLimits || !limitsForm?.reportValidity()) return;
+		savingLimits = true;
 		const apiUrl = resolveApiUrl();
 		try {
-			const requests = Object.entries(limits).map(([key, amount]) => {
+			const requests = pendingLimits.map(async ([key, amount]) => {
 				const sep = key.indexOf('_');
 				const wrapper = key.slice(0, sep);
 				const ownerUserId = Number(key.slice(sep + 1));
-				return fetch(`${apiUrl}/api/retirement/limits/${limitsYear}/${wrapper}/${ownerUserId}`, {
-					method: 'PUT',
-					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({
-						year: limitsYear,
-						account_wrapper: wrapper,
-						owner_user_id: ownerUserId,
-						limit_amount: amount,
-						notes: ''
-					})
-				});
+				const response = await fetch(
+					`${apiUrl}/api/retirement/limits/${limitsYear}/${wrapper}/${ownerUserId}`,
+					{
+						method: 'PUT',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({
+							year: limitsYear,
+							account_wrapper: wrapper,
+							owner_user_id: ownerUserId,
+							limit_amount: amount
+						})
+					}
+				);
+				if (!response.ok || amount == null) throw new Error(`Limit save failed: ${key}`);
+				savedLimits[key] = amount;
 			});
 
-			const responses = await Promise.all(requests);
-
-			const failedResponses = responses.filter((r) => !r.ok);
-			if (failedResponses.length > 0) {
-				throw new Error(`${failedResponses.length} request(s) failed`);
+			const responses = await Promise.allSettled(requests);
+			if (responses.some((result) => result.status === 'rejected')) {
+				throw new Error('Some limits could not be saved');
 			}
 
 			showLimitsModal = false;
 			await invalidateAll();
 		} catch (err) {
 			console.error('Failed to save limits:', err);
-			toast.error('Nie udało się zapisać limitów. Spróbuj ponownie później.');
+			toast.error('Nie udało się zapisać wszystkich limitów. Spróbuj ponownie.');
+		} finally {
+			savingLimits = false;
 		}
 	}
 
@@ -569,7 +617,7 @@
 			</a>
 		{/if}
 
-		{#if dashboard.retirementStats && dashboard.retirementStats.length > 0}
+		{#if owners.length > 0 || dashboard.retirementStats?.length > 0}
 			<div class="card preset-filled-surface-100-900 p-4 space-y-4">
 				<header class="flex items-center justify-between gap-2 flex-wrap">
 					<h3 class="h3 flex items-center gap-2">
@@ -584,7 +632,8 @@
 							type="button"
 							class="btn-icon btn-icon-sm"
 							aria-label="Konfiguruj limity"
-							onclick={() => openLimitsModal(dashboard.retirementStats)}
+							onclick={openLimitsModal}
+							disabled={owners.length === 0}
 						>
 							<Settings size={18} />
 						</button>
@@ -592,7 +641,7 @@
 				</header>
 
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-					{#each dashboard.retirementStats as stat}
+					{#each dashboard.retirementStats ?? [] as stat}
 						{@const tier = countdownTier(now, stat.percentage_used)}
 						<div class="card preset-tonal-surface p-4 space-y-2">
 							<div class="flex items-start justify-between gap-2">
@@ -663,11 +712,15 @@
 <Modal
 	open={showLimitsModal}
 	title="Konfiguracja Limitów Emerytalnych"
-	onCancel={() => (showLimitsModal = false)}
+	onCancel={() => {
+		if (!savingLimits) showLimitsModal = false;
+	}}
 	onConfirm={saveLimits}
 	confirmText="Zapisz"
+	confirmDisabled={!canSaveLimits}
 >
 	<form
+		bind:this={limitsForm}
 		onsubmit={(event) => {
 			event.preventDefault();
 			saveLimits();
@@ -676,28 +729,48 @@
 	>
 		<label class="label">
 			<span class="font-semibold text-sm">Rok</span>
-			<select class="select" bind:value={limitsYear}>
+			<select class="select" bind:value={limitsYear} disabled={savingLimits}>
 				{#each [data.currentYear, data.currentYear + 1, data.currentYear + 2] as year}
 					<option value={year}>{year}</option>
 				{/each}
 			</select>
 		</label>
 
-		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-			{#each ['IKE', 'IKZE'] as wrapper}
-				{#each owners as owner}
-					<label class="label">
-						<span class="font-semibold text-sm">{wrapper} {owner.name} (PLN)</span>
-						<input
-							type="number"
-							class="input"
-							bind:value={limits[`${wrapper}_${owner.id}`]}
-							step="0.01"
-							required
-						/>
-					</label>
+		{#if limitsError}
+			<p role="alert">{limitsError}</p>
+		{:else if loadedYear !== limitsYear}
+			<p role="status">Wczytywanie limitów…</p>
+		{:else}
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+				{#each wrappers as wrapper}
+					{#each owners as owner}
+						{@const key = `${wrapper}_${owner.id}`}
+						<div class="space-y-2">
+							<label class="label">
+								<span class="font-semibold text-sm">{wrapper} {owner.name} (PLN)</span>
+								<input
+									type="number"
+									class="input"
+									bind:value={limits[key]}
+									min="0.01"
+									step="0.01"
+									disabled={savingLimits}
+								/>
+							</label>
+							{#if wrapper === 'IKZE' && b2bLimit !== null && limits[key] !== b2bLimit}
+								<button
+									type="button"
+									class="btn btn-sm preset-tonal-surface"
+									disabled={savingLimits}
+									onclick={() => (limits[key] = b2bLimit ?? undefined)}
+								>
+									Ustaw limit dla działalności ({formatPLN(b2bLimit)})
+								</button>
+							{/if}
+						</div>
+					{/each}
 				{/each}
-			{/each}
-		</div>
+			</div>
+		{/if}
 	</form>
 </Modal>

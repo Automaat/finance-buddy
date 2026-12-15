@@ -265,8 +265,10 @@
 										{formatDelta(row.delta_pp)}
 										{#if row.rate_floored}<span
 												class="ml-1 text-xs text-warning-500"
-												title="Szok obniżyłby stopę poniżej zera — przycięto do 0.01%">⚠</span
-											>{/if}
+												title="Szok obniżyłby stopę poniżej zera — przycięto do 0.01%"
+											>
+												⚠
+											</span>{/if}
 									</td>
 									<td class="text-right">{row.annual_rate.toFixed(2)}%</td>
 									<td class="text-right">{formatCurrency(row.monthly_payment)} PLN</td>

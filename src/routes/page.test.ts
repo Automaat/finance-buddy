@@ -188,8 +188,9 @@ describe('Dashboard retirement limits save flow', () => {
 		percentage_used: 21
 	};
 
-	function dataWithStats() {
+	function dataWithStats(year = 2024) {
 		return buildData({
+			currentYear: year,
 			dashboardData: {
 				net_worth_history: [{ date: '2024-01-01', value: 5000 }],
 				current_net_worth: 6000,
@@ -218,63 +219,75 @@ describe('Dashboard retirement limits save flow', () => {
 		);
 	});
 
-	it('opens the limits modal and PUTs each owner/wrapper limit on save', async () => {
-		const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+	it('saves entered values for the selected year and owner', async () => {
+		const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
 		vi.stubGlobal('fetch', fetchMock);
 
 		render(Page, { props: { data: dataWithStats() } });
-
-		await waitFor(() => screen.getByLabelText('Konfiguruj limity'));
-		await fireEvent.click(screen.getByLabelText('Konfiguruj limity'));
-		expect(screen.getByText('Konfiguracja Limitów Emerytalnych')).toBeTruthy();
-
+		await fireEvent.click(await screen.findByLabelText('Konfiguruj limity'));
+		await fireEvent.input(await screen.findByLabelText('IKE Marcin (PLN)'), {
+			target: { value: '23000' }
+		});
+		await fireEvent.input(screen.getByLabelText('IKZE Marcin (PLN)'), {
+			target: { value: '9000' }
+		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Zapisz' }));
 
-		await waitFor(() => {
-			const putCalls = fetchMock.mock.calls.filter((c) => c[1]?.method === 'PUT');
-			expect(putCalls).toHaveLength(2);
-		});
 		const putCalls = fetchMock.mock.calls.filter((c) => c[1]?.method === 'PUT');
-		const urls = putCalls.map((c) => c[0] as string);
-		expect(urls).toEqual(
-			expect.arrayContaining([
-				'http://localhost:8000/api/retirement/limits/2024/IKE/1',
-				'http://localhost:8000/api/retirement/limits/2024/IKZE/1'
-			])
-		);
-		// Guard against accidental non-GET/PUT side-effects (e.g. a stray
-		// POST/DELETE) sneaking past the relaxed PUT-only filter.
-		for (const call of fetchMock.mock.calls) {
-			const method = call[1]?.method ?? 'GET';
-			expect(['GET', 'PUT']).toContain(method);
-		}
+		expect(putCalls.map(([url]) => url)).toEqual([
+			'http://localhost:8000/api/retirement/limits/2024/IKE/1',
+			'http://localhost:8000/api/retirement/limits/2024/IKZE/1'
+		]);
 		await waitFor(() => expect(invalidateAll).toHaveBeenCalled());
 	});
 
-	it('prefills the IKE limit from existing retirement stats', async () => {
-		const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+	it('loads the selected year, preserves its saved IKE limit and offers both IKZE amounts', async () => {
+		const fetchMock = vi.fn(async (url: string, init?: RequestInit) => ({
+			ok: true,
+			json: async () =>
+				url.endsWith('/2027') && init?.method !== 'PUT'
+					? [{ ...retirementStat, limit_amount: 29000 }]
+					: []
+		}));
 		vi.stubGlobal('fetch', fetchMock);
 
-		render(Page, { props: { data: dataWithStats() } });
-		await waitFor(() => screen.getByLabelText('Konfiguruj limity'));
-		await fireEvent.click(screen.getByLabelText('Konfiguruj limity'));
+		render(Page, { props: { data: dataWithStats(2026) } });
+		await fireEvent.click(await screen.findByLabelText('Konfiguruj limity'));
+		const ikeInput = (await screen.findByLabelText('IKE Marcin (PLN)')) as HTMLInputElement;
+		expect(ikeInput.valueAsNumber).toBe(28260);
+		await fireEvent.change(screen.getByLabelText('Rok'), { target: { value: '2027' } });
+		const ike2027 = (await screen.findByLabelText('IKE Marcin (PLN)')) as HTMLInputElement;
+		expect(ike2027.valueAsNumber).toBe(29000);
+		const ikze = screen.getByLabelText('IKZE Marcin (PLN)') as HTMLInputElement;
+		expect(ikze.valueAsNumber).toBe(12039.6);
+		await fireEvent.click(screen.getByRole('button', { name: /Ustaw limit dla działalności/ }));
+		expect(ikze.valueAsNumber).toBe(18059.4);
+		await fireEvent.click(screen.getByRole('button', { name: 'Zapisz' }));
 
-		const ikeInput = screen.getByLabelText('IKE Marcin (PLN)') as HTMLInputElement;
-		expect(ikeInput.value).toBe('23000');
+		const putCalls = fetchMock.mock.calls.filter(([, init]) => init?.method === 'PUT');
+		expect(putCalls).toHaveLength(1);
+		expect(putCalls[0][0]).toBe('http://localhost:8000/api/retirement/limits/2027/IKZE/1');
+		expect(JSON.parse(String(putCalls[0][1]?.body)).limit_amount).toBe(18059.4);
+		await waitFor(() => expect(invalidateAll).toHaveBeenCalled());
 	});
 
 	it('shows an error toast when a limit save request fails', async () => {
-		const fetchMock = vi.fn().mockResolvedValue({ ok: false });
+		const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => ({
+			ok: init?.method !== 'PUT',
+			json: async () => []
+		}));
 		vi.stubGlobal('fetch', fetchMock);
 		const errorSpy = vi.spyOn(toast, 'error');
 
 		render(Page, { props: { data: dataWithStats() } });
-		await waitFor(() => screen.getByLabelText('Konfiguruj limity'));
-		await fireEvent.click(screen.getByLabelText('Konfiguruj limity'));
+		await fireEvent.click(await screen.findByLabelText('Konfiguruj limity'));
+		await fireEvent.input(await screen.findByLabelText('IKE Marcin (PLN)'), {
+			target: { value: '23000' }
+		});
 		await fireEvent.click(screen.getByRole('button', { name: 'Zapisz' }));
 
 		await waitFor(() => expect(errorSpy).toHaveBeenCalled());
-		expect(errorSpy.mock.calls[0][0]).toContain('Nie udało się zapisać limitów');
+		expect(errorSpy.mock.calls[0][0]).toContain('Nie udało się zapisać wszystkich limitów');
 		expect(invalidateAll).not.toHaveBeenCalled();
 		errorSpy.mockRestore();
 	});

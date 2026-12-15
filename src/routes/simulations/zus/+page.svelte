@@ -473,8 +473,9 @@
 							<tbody>
 								{#each results.yearly_projections as row}
 									<tr class={row.salary_capped ? 'bg-warning-500/10' : ''}>
-										<td class="sticky left-0 z-10 bg-surface-100 dark:bg-surface-900">{row.year}</td
-										>
+										<td class="sticky left-0 z-10 bg-surface-100 dark:bg-surface-900">
+											{row.year}
+										</td>
 										<td class="text-right">{row.age}</td>
 										<td class="text-right">{formatCurrency(row.annual_gross_salary)}</td>
 										<td class="text-right">{row.salary_capped ? '30x' : '—'}</td>

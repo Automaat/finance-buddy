@@ -330,9 +330,9 @@
 							<tr>
 								<td data-label="Nazwa">{debt.name}</td>
 								<td data-label="Typ">{debtTypeLabels[debt.debt_type] || debt.debt_type}</td>
-								<td class="font-semibold" data-label="Kwota początkowa"
-									>{formatPLN(debt.initial_amount)}</td
-								>
+								<td class="font-semibold" data-label="Kwota początkowa">
+									{formatPLN(debt.initial_amount)}
+								</td>
 								<td class="font-semibold" data-label="Pozostało">
 									{#if debt.latest_balance !== null}
 										<div>{formatPLN(debt.latest_balance)}</div>
@@ -448,9 +448,9 @@
 
 			<div class="text-sm text-surface-700-300 space-y-1">
 				<p>
-					Wpłacono łącznie: <strong class="text-surface-950-50"
-						>{formatPLN(paymentsData.total_paid)}</strong
-					>
+					Wpłacono łącznie: <strong class="text-surface-950-50">
+						{formatPLN(paymentsData.total_paid)}
+					</strong>
 				</p>
 				<p>Liczba wpłat: {paymentsData.payment_count}</p>
 			</div>

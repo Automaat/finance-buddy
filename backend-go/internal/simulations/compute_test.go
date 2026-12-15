@@ -2,6 +2,7 @@ package simulations
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 
 	"github.com/Automaat/finance-buddy/backend-go/internal/wire"
@@ -75,5 +76,32 @@ func TestAccountSimToWire_PassesNullableSalaryAndReturn(t *testing.T) {
 	}
 	if rows[1]["return_rate"] != nil {
 		t.Errorf("year 1: return_rate nil but came back %+v", rows[1]["return_rate"])
+	}
+}
+
+func TestSimulateAccountUsesKnownLimitsBeforeProjectedGrowth(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name       string
+		wrapper    string
+		configured map[int]float64
+		want       [2]float64
+	}{
+		{name: "IKE statutory", wrapper: "IKE", want: [2]float64{30099, 31603.95}},
+		{name: "IKZE standard", wrapper: "IKZE", want: [2]float64{12039.60, 12641.58}},
+		{name: "IKZE configured", wrapper: "IKZE", configured: map[int]float64{2027: 18059.40}, want: [2]float64{18059.40, 18962.37}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			sim := SimulateAccount(IkeIkzeParams{
+				Wrapper: tc.wrapper, AutoFillLimit: true, ConfiguredLimits: tc.configured,
+			}, 2, 35, 2026, 7, 5)
+			for i, want := range tc.want {
+				projection := sim.YearlyProjections[i]
+				if math.Abs(projection.AnnualLimit-want) > 0.0001 || projection.AnnualContribution != projection.AnnualLimit {
+					t.Errorf("year %d: limit = %v, contribution = %v, want %v", projection.Year, projection.AnnualLimit, projection.AnnualContribution, want)
+				}
+			}
+		})
 	}
 }

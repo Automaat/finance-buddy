@@ -1,6 +1,12 @@
 package simulations
 
-import "math"
+import (
+	"math"
+	"strconv"
+	"strings"
+
+	"github.com/Automaat/finance-buddy/backend-go/internal/rules"
+)
 
 // MIN_ANNUAL_CONTRIBUTION_2026 — PPK minimum for annual subsidy eligibility.
 const ppkMinAnnualContribution2026 = 1009.26
@@ -34,9 +40,7 @@ type AccountSimulation struct {
 	YearlyProjections  []YearlyProjection
 }
 
-// IkeIkzeParams is the per-account input for simulateAccount. BaseLimit is
-// resolved by the caller via the retirement_limits table (DB read kept out
-// of the pure math). OwnerName is the resolved display label for AccountName.
+// IkeIkzeParams holds the account inputs and any limits saved by its owner.
 type IkeIkzeParams struct {
 	Wrapper             string
 	OwnerUserID         *int
@@ -45,7 +49,7 @@ type IkeIkzeParams struct {
 	AutoFillLimit       bool
 	MonthlyContribution float64
 	TaxRate             float64
-	BaseLimit           float64
+	ConfiguredLimits    map[int]float64
 }
 
 // SimulateAccount ports simulate_account — IKE/IKZE year-by-year projection.
@@ -56,10 +60,36 @@ func SimulateAccount(p IkeIkzeParams, yearsToRetirement, currentAge, currentYear
 	cumulativeTaxSavings := 0.0
 	cumulativeReturns := 0.0
 
+	category := strings.ToLower(p.Wrapper) + "_limit"
+	baseYear := currentYear
+	var baseLimit float64
+	if fallback, ok := rules.Get(category + "_2026"); ok {
+		baseLimit, _ = fallback.Value.Float64()
+	}
+	latestYear := 0
+	categoryRules := rules.ByCategory(category)
+	for i := range categoryRules {
+		rule := &categoryRules[i]
+		if rule.Year > latestYear && rule.Year <= currentYear && rule.Key == category+"_"+strconv.Itoa(rule.Year) {
+			latestYear = rule.Year
+			baseYear = rule.Year
+			baseLimit, _ = rule.Value.Float64()
+		}
+	}
+	if configured, ok := p.ConfiguredLimits[currentYear]; ok {
+		baseYear, baseLimit = currentYear, configured
+	}
+
 	for yearOffset := range yearsToRetirement {
 		year := currentYear + yearOffset + 1
 		age := currentAge + yearOffset + 1
-		limit := p.BaseLimit * math.Pow(1+limitGrowthRate/100, float64(yearOffset+1))
+		if configured, ok := p.ConfiguredLimits[year]; ok {
+			baseYear, baseLimit = year, configured
+		} else if official, ok := rules.Get(category + "_" + strconv.Itoa(year)); ok {
+			baseYear = year
+			baseLimit, _ = official.Value.Float64()
+		}
+		limit := baseLimit * math.Pow(1+limitGrowthRate/100, float64(year-baseYear))
 
 		contribution := p.MonthlyContribution * 12
 		if p.AutoFillLimit {

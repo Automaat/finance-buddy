@@ -258,17 +258,17 @@
 						step="1"
 						class="input"
 					/>
-					<span class="text-xs text-surface-600-400"
-						>{Math.floor(remainingMonths / 12)} lat {remainingMonths % 12} mies.</span
-					>
+					<span class="text-xs text-surface-600-400">
+						{Math.floor(remainingMonths / 12)} lat {remainingMonths % 12} mies.
+					</span>
 				</label>
 				<label class="label">
 					<span class="text-sm font-semibold">Miesięczny budżet (PLN)</span>
 					<input type="number" bind:value={totalMonthlyBudget} min="0" step="100" class="input" />
-					<span class="text-xs text-surface-600-400"
-						>Łączna kwota na ratę i inwestycje (A: wszystko na nadpłatę, B: reszta po racie
-						inwestowana)</span
-					>
+					<span class="text-xs text-surface-600-400">
+						Łączna kwota na ratę i inwestycje (A: wszystko na nadpłatę, B: reszta po racie
+						inwestowana)
+					</span>
 				</label>
 				<label class="label">
 					<span class="text-sm font-semibold">Oczekiwany zwrot z inwestycji (% rocznie)</span>
@@ -291,9 +291,9 @@
 						step="0.1"
 						class="input"
 					/>
-					<span class="text-xs text-surface-600-400"
-						>Do przeliczenia wartości realnej (siły nabywczej)</span
-					>
+					<span class="text-xs text-surface-600-400">
+						Do przeliczenia wartości realnej (siły nabywczej)
+					</span>
 				</label>
 
 				<div class="space-y-1">
@@ -442,23 +442,23 @@
 							<tbody>
 								{#each results.yearly_projections as row}
 									<tr>
-										<td class="sticky left-0 z-10 bg-surface-100 dark:bg-surface-900"
-											>{row.year}{#if row.scenario_a_paid_off}
-												✓{/if}</td
-										>
+										<td class="sticky left-0 z-10 bg-surface-100 dark:bg-surface-900">
+											{row.year}{#if row.scenario_a_paid_off}
+												✓{/if}
+										</td>
 										<td class="text-right">{row.annual_rate.toFixed(2)}%</td>
 										<td class="text-right">{formatCurrency(row.scenario_a_mortgage_balance)}</td>
-										<td class="text-right"
-											>{formatCurrency(row.scenario_a_real_mortgage_balance)}</td
-										>
+										<td class="text-right">
+											{formatCurrency(row.scenario_a_real_mortgage_balance)}
+										</td>
 										<td class="text-right">{formatCurrency(row.scenario_a_investment_balance)}</td>
 										<td class="text-right">{formatCurrency(row.scenario_a_after_tax_portfolio)}</td>
 										<td class="text-right">{formatCurrency(row.scenario_a_real_portfolio)}</td>
 										<td class="text-right">{row.scenario_a_paid_off ? '✓' : '—'}</td>
 										<td class="text-right">{formatCurrency(row.scenario_b_mortgage_balance)}</td>
-										<td class="text-right"
-											>{formatCurrency(row.scenario_b_real_mortgage_balance)}</td
-										>
+										<td class="text-right">
+											{formatCurrency(row.scenario_b_real_mortgage_balance)}
+										</td>
 										<td class="text-right">{formatCurrency(row.scenario_b_investment_balance)}</td>
 										<td class="text-right">{formatCurrency(row.scenario_b_after_tax_portfolio)}</td>
 										<td class="text-right">{formatCurrency(row.scenario_b_real_portfolio)}</td>

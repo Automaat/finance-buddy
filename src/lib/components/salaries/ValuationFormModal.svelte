@@ -118,9 +118,9 @@
 				step="0.1"
 				placeholder="np. 30"
 			/>
-			<span class="text-xs text-surface-700-300"
-				>Stosowane przy wycenie akcji uprzywilejowanych → zwykłych (zwykle 20–40%)</span
-			>
+			<span class="text-xs text-surface-700-300">
+				Stosowane przy wycenie akcji uprzywilejowanych → zwykłych (zwykle 20–40%)
+			</span>
 		</label>
 
 		<label class="label">

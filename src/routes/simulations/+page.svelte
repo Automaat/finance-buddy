@@ -565,9 +565,9 @@
 					<div class="card preset-tonal-surface p-4 flex flex-col gap-2">
 						<label class="flex items-center gap-2 cursor-pointer">
 							<input type="checkbox" bind:checked={ikeIkzeAccounts[i].enabled} class="checkbox" />
-							<span class="text-sm font-semibold"
-								>{account.wrapper} ({ownerName(owners, account.ownerUserId)})</span
-							>
+							<span class="text-sm font-semibold">
+								{account.wrapper} ({ownerName(owners, account.ownerUserId)})
+							</span>
 						</label>
 						{#if account.enabled}
 							<label class="label">
@@ -676,11 +676,11 @@
 									bind:checked={ppkAccounts[i].belowThreshold}
 									class="checkbox mt-0.5"
 								/>
-								<span class="text-sm"
-									>Wynagrodzenie poniżej progu ({salaryThreshold} PLN)
-									<span class="block text-xs text-surface-600-400"
-										>Dotyczy dopłaty rocznej 240 PLN</span
-									>
+								<span class="text-sm">
+									Wynagrodzenie poniżej progu ({salaryThreshold} PLN)
+									<span class="block text-xs text-surface-600-400">
+										Dotyczy dopłaty rocznej 240 PLN
+									</span>
 								</span>
 							</label>
 							<label class="flex items-center gap-2 cursor-pointer">
@@ -705,9 +705,9 @@
 					<div class="card preset-tonal-surface p-4 flex flex-col gap-2">
 						<label class="flex items-center gap-2 cursor-pointer">
 							<input type="checkbox" bind:checked={brokerageAccounts[i].enabled} class="checkbox" />
-							<span class="text-sm font-semibold"
-								>Rachunek maklerski ({ownerName(owners, brokerage.ownerUserId)})</span
-							>
+							<span class="text-sm font-semibold">
+								Rachunek maklerski ({ownerName(owners, brokerage.ownerUserId)})
+							</span>
 						</label>
 						{#if brokerage.enabled}
 							<label class="label">
@@ -784,9 +784,9 @@
 						step="0.1"
 						class="input"
 					/>
-					<span class="text-xs text-surface-600-400"
-						>Roczna inflacja do przeliczenia dochodu na dzisiejsze pieniądze</span
-					>
+					<span class="text-xs text-surface-600-400">
+						Roczna inflacja do przeliczenia dochodu na dzisiejsze pieniądze
+					</span>
 				</label>
 			</div>
 
@@ -921,17 +921,17 @@
 												<td class="text-right">{projection.limit_utilized_pct.toFixed(1)}%</td>
 											{/if}
 											<td class="text-right">{formatCurrency(projection.balance_end_of_year)}</td>
-											<td class="text-right"
-												>{formatCurrency(projection.cumulative_contributions)}</td
-											>
+											<td class="text-right">
+												{formatCurrency(projection.cumulative_contributions)}
+											</td>
 											<td class="text-right">{formatCurrency(projection.cumulative_returns)}</td>
 											{#if simulation.account_name.includes('IKZE')}
 												<td class="text-right">{formatCurrency(projection.tax_savings)}</td>
 											{/if}
 											{#if simulation.account_name.startsWith('PPK')}
-												<td class="text-right"
-													>{formatCurrency(projection.government_subsidies || 0)}</td
-												>
+												<td class="text-right">
+													{formatCurrency(projection.government_subsidies || 0)}
+												</td>
 												<td class="text-right">
 													{formatCurrency((projection.monthly_salary || 0) * 12)}
 												</td>

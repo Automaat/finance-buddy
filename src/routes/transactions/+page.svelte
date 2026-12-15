@@ -237,9 +237,9 @@
 
 			<div class="flex flex-col sm:flex-row gap-2">
 				<button type="submit" class="btn preset-filled-primary-500">Filtruj</button>
-				<button type="button" class="btn preset-tonal-surface" onclick={clearFilters}
-					>Wyczyść filtry</button
-				>
+				<button type="button" class="btn preset-tonal-surface" onclick={clearFilters}>
+					Wyczyść filtry
+				</button>
 			</div>
 		</form>
 	</div>

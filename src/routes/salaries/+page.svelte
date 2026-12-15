@@ -1445,10 +1445,10 @@
 						</div>
 						<label class="flex items-center gap-2 text-sm cursor-pointer">
 							<input type="checkbox" class="checkbox" bind:checked={includeEquityInTotal} />
-							<span
-								>Wlicz udziały nabywane w tym roku do łącznego wynagrodzenia (uwaga: nie
-								zrealizowane do sprzedaży)</span
-							>
+							<span>
+								Wlicz udziały nabywane w tym roku do łącznego wynagrodzenia (uwaga: nie zrealizowane
+								do sprzedaży)
+							</span>
 						</label>
 					{:else}
 						<p class="text-sm text-surface-700-300">
@@ -1520,9 +1520,9 @@
 
 						<div class="flex flex-col sm:flex-row gap-2">
 							<button type="submit" class="btn preset-filled-primary-500">Filtruj</button>
-							<button type="button" class="btn preset-tonal-surface" onclick={clearFilters}
-								>Wyczyść filtry</button
-							>
+							<button type="button" class="btn preset-tonal-surface" onclick={clearFilters}>
+								Wyczyść filtry
+							</button>
 						</div>
 					</form>
 				</div>
@@ -1556,9 +1556,9 @@
 											<td>{formatDate(record.date)}</td>
 											<td>{ownerName(owners, record.owner_user_id)}</td>
 											<td>{record.company}</td>
-											<td class="font-semibold text-primary-600-400"
-												>{formatPLN(record.gross_amount)}</td
-											>
+											<td class="font-semibold text-primary-600-400">
+												{formatPLN(record.gross_amount)}
+											</td>
 											<td>{record.contract_type}</td>
 											<td class="text-right whitespace-nowrap">
 												<button
@@ -1766,9 +1766,9 @@
 																	</span>
 																{/if}
 																{#if grant.valuation_date}
-																	<br /><span class="text-surface-700-300"
-																		>wg {formatDate(grant.valuation_date)}</span
-																	>
+																	<br /><span class="text-surface-700-300">
+																		wg {formatDate(grant.valuation_date)}
+																	</span>
 																{/if}
 															{:else if grant.valuation_date}
 																<span class="text-warning-500">{formatRange(grant)}</span>
@@ -1781,9 +1781,9 @@
 																grant.vest_frequency
 															]}
 															{#if grant.vest_custom_schedule}
-																<br /><span class="text-surface-700-300"
-																	>niestandardowy harmonogram</span
-																>
+																<br /><span class="text-surface-700-300">
+																	niestandardowy harmonogram
+																</span>
 															{/if}
 														</td>
 														<td class="text-xs">
