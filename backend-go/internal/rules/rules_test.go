@@ -18,7 +18,7 @@ func TestAllReturnsDefensiveCopy(t *testing.T) {
 	first[0].Name = "MUTATED"
 	second := All()
 	if second[0].Name == "MUTATED" {
-		t.Errorf("All() must return a defensive copy — mutation leaked back to Polish2026 (orig %q)", origName)
+		t.Errorf("All() must return a defensive copy — mutation leaked back to the rule catalog (orig %q)", origName)
 	}
 }
 
@@ -79,11 +79,11 @@ func TestFloat64OrFallsBackOnUnknown(t *testing.T) {
 
 func TestRuleKeysAreUnique(t *testing.T) {
 	t.Parallel()
-	seen := make(map[string]struct{}, len(Polish2026))
-	for i := range Polish2026 {
-		k := Polish2026[i].Key
+	seen := make(map[string]struct{}, len(polishRules))
+	for i := range polishRules {
+		k := polishRules[i].Key
 		if _, dup := seen[k]; dup {
-			t.Errorf("duplicate Key %q in Polish2026", k)
+			t.Errorf("duplicate Key %q in the rule catalog", k)
 		}
 		seen[k] = struct{}{}
 	}
@@ -140,8 +140,8 @@ func TestHandlerListReturnsAllRules(t *testing.T) {
 		t.Fatalf("status = %d, want 200", rec.Code)
 	}
 	rows := decodeRawList(t, rec.Body.Bytes())
-	if len(rows) != len(Polish2026) {
-		t.Errorf("rules = %d, want %d", len(rows), len(Polish2026))
+	if len(rows) != len(polishRules) {
+		t.Errorf("rules = %d, want %d", len(rows), len(polishRules))
 	}
 }
 

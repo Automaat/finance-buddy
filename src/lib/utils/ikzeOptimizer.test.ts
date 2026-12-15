@@ -10,6 +10,11 @@ describe('limitFromRules', () => {
 		expect(limitFromRules(2026, 'b2b')).toBe(16956);
 	});
 
+	it('returns both published IKZE limits for 2027', () => {
+		expect(limitFromRules(2027, 'employee')).toBe(12039.6);
+		expect(limitFromRules(2027, 'b2b')).toBe(18059.4);
+	});
+
 	it('returns null for unknown year', () => {
 		expect(limitFromRules(1999, 'employee')).toBeNull();
 	});

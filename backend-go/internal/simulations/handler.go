@@ -427,7 +427,7 @@ func (h *Handler) runSimulation(ctx context.Context, in simulationInputs) ([]Acc
 		if !acc.Enabled {
 			continue
 		}
-		baseLimit, err := h.store.LimitForYear(ctx, currentYear, acc.Wrapper, acc.OwnerUserID)
+		limits, err := h.store.ConfiguredLimits(ctx, currentYear, currentYear+yearsToRetirement, acc.Wrapper, acc.OwnerUserID)
 		if err != nil {
 			return nil, err
 		}
@@ -437,7 +437,7 @@ func (h *Handler) runSimulation(ctx context.Context, in simulationInputs) ([]Acc
 			OwnerName:       ownerLabel(userNames, acc.OwnerUserID),
 			StartingBalance: acc.Balance, AutoFillLimit: acc.AutoFillLimit,
 			MonthlyContribution: acc.MonthlyContribution, TaxRate: acc.TaxRate,
-			BaseLimit: baseLimit,
+			ConfiguredLimits: limits,
 		}, yearsToRetirement, in.CurrentAge, currentYear, in.AnnualReturnRate, in.LimitGrowthRate))
 	}
 	for _, ppk := range in.PPKAccounts {

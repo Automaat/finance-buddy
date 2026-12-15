@@ -9,16 +9,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-
-	"github.com/Automaat/finance-buddy/backend-go/internal/rules"
-)
-
-// Default 2026 contribution limits — used when retirement_limits has no row.
-// Sourced from the centralized rules table (#545) so the literal lives in
-// one place and carries citation metadata for the UI.
-var (
-	defaultIKELimit  = rules.Float64Or("ike_limit_2026", 28260)
-	defaultIKZELimit = rules.Float64Or("ikze_limit_2026", 11304)
 )
 
 // Store handles the DB reads for prefill + the retirement-limit lookup.
@@ -27,30 +17,31 @@ type Store struct{ pool *pgxpool.Pool }
 // NewStore wraps a pool.
 func NewStore(pool *pgxpool.Pool) *Store { return &Store{pool: pool} }
 
-// LimitForYear ports get_limit_for_year — retirement_limits row or the
-// wrapper default.
-func (s *Store) LimitForYear(ctx context.Context, year int, wrapper string, ownerUserID *int) (float64, error) {
-	row := s.pool.QueryRow(ctx, `
-		SELECT limit_amount FROM retirement_limits
-		WHERE year = $1 AND account_wrapper = $2
-		  AND owner_user_id IS NOT DISTINCT FROM $3`,
-		year, wrapper, ownerUserID,
+// ConfiguredLimits returns the owner's saved limits over the projection horizon.
+func (s *Store) ConfiguredLimits(ctx context.Context, firstYear, lastYear int, wrapper string, ownerUserID *int) (map[int]float64, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT year, limit_amount FROM retirement_limits
+		WHERE year BETWEEN $1 AND $2 AND account_wrapper = $3
+		  AND owner_user_id IS NOT DISTINCT FROM $4`,
+		firstYear, lastYear, wrapper, ownerUserID,
 	)
-	var amount float64
-	if err := row.Scan(&amount); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			switch wrapper {
-			case "IKE":
-				return defaultIKELimit, nil
-			case "IKZE":
-				return defaultIKZELimit, nil
-			default:
-				return 0, nil
-			}
-		}
-		return 0, fmt.Errorf("limit for year: %w", err)
+	if err != nil {
+		return nil, fmt.Errorf("query configured limits: %w", err)
 	}
-	return amount, nil
+	defer rows.Close()
+	limits := make(map[int]float64)
+	for rows.Next() {
+		var year int
+		var amount float64
+		if err := rows.Scan(&year, &amount); err != nil {
+			return nil, fmt.Errorf("scan configured limit: %w", err)
+		}
+		limits[year] = amount
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate configured limits: %w", err)
+	}
+	return limits, nil
 }
 
 // PrefillData is everything GET /api/simulations/prefill needs. The

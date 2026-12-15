@@ -194,5 +194,41 @@ export const PL_RULES = {
 		sourceURL: 'https://www.podatki.gov.pl/pit/abc-pit/zryczaltowane-formy-opodatkowania/ryczalt-od-przychodow-ewidencjonowanych/',
 		lastCheckedDate: '2026-05-24',
 		description: 'Stawka ryczałtu od przychodów ewidencjonowanych dla branży IT (PKWiU 62.0x).'
+	},
+	ike_limit_2027: {
+		key: 'ike_limit_2027',
+		name: 'Roczny limit wpłat IKE',
+		category: 'ike_limit',
+		value: 30099,
+		unit: 'PLN',
+		year: 2027,
+		effectiveDate: '2027-01-01',
+		sourceURL: 'https://eli.gov.pl/eli/MP/2026/1081/ogl/pol',
+		lastCheckedDate: '2026-12-15',
+		description: 'Maksymalna roczna wpłata na konto IKE w 2027 r.'
+	},
+	ikze_limit_2027: {
+		key: 'ikze_limit_2027',
+		name: 'Roczny limit wpłat IKZE',
+		category: 'ikze_limit',
+		value: 12039.6,
+		unit: 'PLN',
+		year: 2027,
+		effectiveDate: '2027-01-01',
+		sourceURL: 'https://eli.gov.pl/eli/MP/2026/1062/ogl/pol',
+		lastCheckedDate: '2026-12-15',
+		description: 'Maksymalna roczna wpłata na konto IKZE w 2027 r.'
+	},
+	ikze_limit_b2b_2027: {
+		key: 'ikze_limit_b2b_2027',
+		name: 'Roczny limit IKZE (samozatrudnieni)',
+		category: 'ikze_limit',
+		value: 18059.4,
+		unit: 'PLN',
+		year: 2027,
+		effectiveDate: '2027-01-01',
+		sourceURL: 'https://eli.gov.pl/eli/MP/2026/1062/ogl/pol',
+		lastCheckedDate: '2026-12-15',
+		description: 'Podwyższony limit dla osób prowadzących pozarolniczą działalność gospodarczą.'
 	}
 } as const satisfies Record<string, PLRule>;
