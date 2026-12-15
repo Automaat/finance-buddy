@@ -96,9 +96,9 @@
 									{:else if item.severity === 'missing_target'}
 										<span class="badge preset-tonal-surface">Brak celu</span>
 									{:else}
-										<span class="badge preset-filled-success-500 flex items-center gap-1"
-											><CheckCircle2 size={12} /> OK</span
-										>
+										<span class="badge preset-filled-success-500 flex items-center gap-1">
+											<CheckCircle2 size={12} /> OK
+										</span>
 									{/if}
 								</div>
 							</div>

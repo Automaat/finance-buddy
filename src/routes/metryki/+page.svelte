@@ -254,8 +254,9 @@
 									>
 										<span
 											class="font-bold min-w-[120px] text-success-500 inline-flex items-center gap-1"
-											><TrendingUp size={14} /> KUP</span
 										>
+											<TrendingUp size={14} /> KUP
+										</span>
 										<span class="flex-1 capitalize">{suggestion.category}</span>
 										<span class="font-bold">
 											{suggestion.amount.toLocaleString('pl-PL', {

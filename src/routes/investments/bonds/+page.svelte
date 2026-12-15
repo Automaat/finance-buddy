@@ -452,8 +452,10 @@
 						type="button"
 						class="btn preset-tonal-surface"
 						onclick={cancelForm}
-						disabled={bondForm.saving}>Anuluj</button
+						disabled={bondForm.saving}
 					>
+						Anuluj
+					</button>
 					<button type="submit" class="btn preset-filled-primary-500" disabled={bondForm.saving}>
 						{bondForm.saving
 							? 'Zapisywanie...'

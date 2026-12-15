@@ -528,9 +528,9 @@
 									onclick={() => addAccount(account.id)}
 								>
 									{account.name}
-									<span class="text-surface-600-400 font-normal ml-1"
-										>({categoryLabel(account.category)})</span
-									>
+									<span class="text-surface-600-400 font-normal ml-1">
+										({categoryLabel(account.category)})
+									</span>
 								</button>
 							{/each}
 						</div>
@@ -587,9 +587,9 @@
 										onclick={() => addAccount(account.id)}
 									>
 										{account.name}
-										<span class="text-surface-600-400 font-normal ml-1"
-											>({account.account_wrapper})</span
-										>
+										<span class="text-surface-600-400 font-normal ml-1">
+											({account.account_wrapper})
+										</span>
 									</button>
 								{/each}
 							</div>
@@ -639,9 +639,9 @@
 									onclick={() => addAccount(account.id)}
 								>
 									{account.name}
-									<span class="text-surface-600-400 font-normal ml-1"
-										>({categoryLabel(account.category)})</span
-									>
+									<span class="text-surface-600-400 font-normal ml-1">
+										({categoryLabel(account.category)})
+									</span>
 								</button>
 							{/each}
 						</div>
@@ -699,9 +699,9 @@
 									onclick={() => addAccount(account.id)}
 								>
 									{account.name}
-									<span class="text-surface-600-400 font-normal ml-1"
-										>({categoryLabel(account.category)})</span
-									>
+									<span class="text-surface-600-400 font-normal ml-1">
+										({categoryLabel(account.category)})
+									</span>
 								</button>
 							{/each}
 							{#each physicalAssets.filter((a) => !visibleAssetIds.has(a.id)) as asset}
@@ -767,9 +767,9 @@
 										onclick={() => addAccount(account.id)}
 									>
 										{account.name}
-										<span class="text-surface-600-400 font-normal ml-1"
-											>({categoryLabel(account.category)})</span
-										>
+										<span class="text-surface-600-400 font-normal ml-1">
+											({categoryLabel(account.category)})
+										</span>
 									</button>
 								{/each}
 							</div>

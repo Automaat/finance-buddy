@@ -229,9 +229,9 @@
 					{saving ? 'Zapisywanie...' : 'Zapisz'}
 				</button>
 				{#if !sumOk && draft.length > 0}
-					<span class="text-error-600-400 text-sm self-center"
-						>Suma musi wynosić dokładnie 100%.</span
-					>
+					<span class="text-error-600-400 text-sm self-center">
+						Suma musi wynosić dokładnie 100%.
+					</span>
 				{/if}
 			</div>
 		</div>

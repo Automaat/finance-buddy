@@ -656,9 +656,9 @@
 			<h2 class="h3 flex items-center gap-2"><Coins size={18} /> Dywidendy</h2>
 			{#if data.dividends.length > 0}
 				<span class="text-sm text-surface-700-300">
-					Netto łącznie: <span class="font-semibold text-success-500"
-						>{formatPLN(totalDividendsNet)}</span
-					>
+					Netto łącznie: <span class="font-semibold text-success-500">
+						{formatPLN(totalDividendsNet)}
+					</span>
 				</span>
 			{/if}
 		</header>
@@ -689,9 +689,10 @@
 								<td class="font-semibold">{securityLabel(d.security_id)}</td>
 								<td class="text-surface-700-300">{accountLabel(d.account_id)}</td>
 								<td class="text-right">{fmt(d.gross_amount)} {d.currency}</td>
-								<td class="text-right text-surface-600-400"
-									>{fmt(d.withholding_tax)} {d.currency}</td
-								>
+								<td class="text-right text-surface-600-400">
+									{fmt(d.withholding_tax)}
+									{d.currency}
+								</td>
 								<td class="text-right font-semibold">{fmt(d.net_amount)} {d.currency}</td>
 								<td class="text-right">
 									<button
